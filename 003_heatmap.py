@@ -4,6 +4,7 @@ from glob import glob
 import pandas as pd
 from os import path
 import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
 from utils import load_patients_df
 
 patients_df = load_patients_df("../080-QUPATH_VS_SCIMAP/patients.csv")
@@ -48,3 +49,14 @@ if __name__ == '__main__':
 
     # Plot a simple heatmap of the median matrices
     fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+    for ax, response in zip(axes, ['pos', 'neg']):
+        im = ax.imshow(median_matrices[response], cmap='viridis', norm=LogNorm(vmin=0.1))
+        ax.set_title(f'Median Interaction Counts - Response: {response}')
+        ax.set_xticks(range(len(pheno_list)))
+        ax.set_yticks(range(len(pheno_list)))
+        ax.set_xticklabels(pheno_list, rotation=90)
+        ax.set_yticklabels(pheno_list)
+        fig.colorbar(im, ax=ax)
+    plt.tight_layout()
+    plt.savefig("stats/interaction_heatmaps.png")
+    print("Done")
