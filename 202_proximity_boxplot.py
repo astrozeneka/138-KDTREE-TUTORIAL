@@ -3,9 +3,17 @@ import pandas as pd
 from os import path
 
 from scipy.stats import mannwhitneyu
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 from utils import load_patients_df
 
+pheno_abbr = {
+    "M2_Macrophages": "M2 mac.",
+    "AP_M2_Macrophages": "AP. M2 mac.",
+    "Tumor_proliferating_cells": "Tumor prolif. cells",
+    "Tumor_cells": "Tumor cells"
+}
 pheno_tuples = [
     ("M2_Macrophages", "Tumor_proliferating_cells"),
     ("M2_Macrophages", "Tumor_cells"),
@@ -54,3 +62,24 @@ if __name__ == '__main__':
         })
         print()
     print()
+
+    # Create phenotype tuple labels with abbreviations
+    stacked_df['Phenotype Tuple'] = stacked_df['Phenotype A'].map(pheno_abbr) + ' ↔ ' + stacked_df['Phenotype B'].map(pheno_abbr)
+
+    # Create grouped boxplot
+    fig, ax = plt.subplots(figsize=(12, 5))
+    sns.boxplot(data=stacked_df, x='Phenotype Tuple', y='Interaction/mm²', hue='Response', ax=ax)
+    sns.stripplot(data=stacked_df, x='Phenotype Tuple', y='Interaction/mm²', hue='Response',
+                  dodge=True, color='black', alpha=0.5, size=3, ax=ax, legend=False)
+
+    # Add subticks for Resp./Non-Resp. above main xticks
+    n_tuples = len(pheno_tuples)
+    y_pos = ax.get_ylim()[0] - (ax.get_ylim()[1] - ax.get_ylim()[0]) * 0.012
+    for i in range(n_tuples):
+        ax.text(i - 0.2, y_pos, 'Resp.', ha='center', va='top', fontsize=9, transform=ax.transData)
+        ax.text(i + 0.2, y_pos, 'Non-Resp.', ha='center', va='top', fontsize=9, transform=ax.transData)
+
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=0)
+    ax.tick_params(axis='x', pad=15)
+    plt.tight_layout()
+    plt.savefig("stats/boxplot.png")
