@@ -8,7 +8,7 @@ interactions = [
 
 def prepare_cell_cell_intractions_data(df, pheno_a, pheno_b, outdir, radius_in_micrometer=15, pixel_size=0.5, x_col='Centroid X', y_col='Centroid Y', phenotype_col='Phenotype', sample_col='imageid', parent_region_col='Parent Region', parent_area_col='Parent Area µm^2'):
     """Instead of building a matrix, we will count the number of cell of interest around each cell"""
-    radius_in_pixels = radius_in_micrometer / pixel_size
+
     sample_list = df[sample_col].unique()
     pheno_list = df[phenotype_col].unique()
     for sample in sample_list:
@@ -22,7 +22,8 @@ def prepare_cell_cell_intractions_data(df, pheno_a, pheno_b, outdir, radius_in_m
         tree = KDTree(coords)
 
         # Get all neighbors for all points at once
-        all_neighbors = tree.query_ball_point(coords, radius_in_micrometer)
+        radius_in_pixels = radius_in_micrometer / pixel_size
+        all_neighbors = tree.query_ball_point(coords, radius_in_pixels)
 
         sample_res = sample_df[['Object ID', sample_col, parent_region_col, parent_area_col, x_col, y_col, phenotype_col]].copy()
         for pheno in [pheno_b, pheno_a]:

@@ -33,9 +33,9 @@ def compute_cell_cell_interactions(df, radius_in_micrometer=15, pixel_size=0.5, 
                 if pheno_a != pheno_b:
                     matrix.loc[pheno_b, pheno_a] += count
             # Normalize by area in mm^2
-            matrix = matrix / total_area_mm2
+            # matrix = matrix / total_area_mm2
             sample_slug = shrunk_slug_to_real_slug(sample)
-            outfile = f"interaction_matrix/{sample_slug}.csv"
+            outfile = f"interaction_matrix_raw/{sample_slug}.csv"
             matrix.to_csv(outfile)
 
 
