@@ -67,10 +67,10 @@ if __name__ == '__main__':
     stacked_df['Phenotype Tuple'] = stacked_df['Phenotype A'].map(pheno_abbr) + ' ↔ ' + stacked_df['Phenotype B'].map(pheno_abbr)
 
     # Create grouped boxplot
-    fig, ax = plt.subplots(figsize=(12, 3.5))
-    palette = {'pos': '#009E73', 'neg': '#ed1558'}
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    palette = {'pos': '#80EF80', 'neg': '#E0115F'}
     sns.boxplot(data=stacked_df, x='Phenotype Tuple', y='Interaction/mm²', hue='Response', ax=ax,
-                palette=palette, showfliers=False, fill=False, legend=False)
+                palette=palette, showfliers=False, legend=False, width=0.8, gap=0.12)
     sns.stripplot(data=stacked_df, x='Phenotype Tuple', y='Interaction/mm²', hue='Response',
                   dodge=True, palette=palette, alpha=0.7, size=5, ax=ax, legend=False)
 
@@ -78,8 +78,8 @@ if __name__ == '__main__':
     n_tuples = len(pheno_tuples)
     y_pos = ax.get_ylim()[0] - (ax.get_ylim()[1] - ax.get_ylim()[0]) * 0.012
     for i in range(n_tuples):
-        ax.text(i - 0.2, y_pos, 'Resp.', ha='center', va='top', fontsize=9, transform=ax.transData)
-        ax.text(i + 0.2, y_pos, 'Non-Resp.', ha='center', va='top', fontsize=9, transform=ax.transData)
+        ax.text(i - 0.2, y_pos, 'Non-Resp.', ha='center', va='top', fontsize=9, transform=ax.transData)
+        ax.text(i + 0.2, y_pos, 'Resp.', ha='center', va='top', fontsize=9, transform=ax.transData)
 
     # Add p-value brackets
     y_max = stacked_df['Interaction/mm²'].max()
@@ -96,4 +96,4 @@ if __name__ == '__main__':
     ax.spines['top'].set_visible(False)
     ax.spines['right'].set_visible(False)
     plt.tight_layout()
-    plt.savefig("stats/boxplot.png", dpi=330)
+    plt.savefig("stats/boxplot.png", dpi=330, transparent=True)
